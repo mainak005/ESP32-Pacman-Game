@@ -3,9 +3,6 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_ILI9341.h>
 
-// =====================================
-// ESP32-S3 + ILI9341 PIN CONFIGURATION
-// =====================================
 
 #define TFT_CS   10
 #define TFT_DC    9
@@ -21,9 +18,7 @@
 
 Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 
-// =====================================
-// DISPLAY AND GAME CONFIGURATION
-// =====================================
+
 
 #define SCREEN_W 320
 #define SCREEN_H 240
@@ -42,9 +37,7 @@ Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 #define CYAN  ILI9341_CYAN
 #define ORANGE ILI9341_ORANGE
 
-// =====================================
-// GAME VARIABLES
-// =====================================
+
 
 bool walls[ROWS][COLS];
 bool dots[ROWS][COLS];
@@ -71,9 +64,6 @@ const unsigned long ANIMATION_DELAY = 140;
 
 bool mouthOpen = true;
 
-// =====================================
-// GHOST STRUCTURE
-// =====================================
 
 struct Ghost {
   int x;
@@ -87,9 +77,6 @@ Ghost ghosts[3] = {
   {1, 20, CYAN}
 };
 
-// =====================================
-// MAZE GENERATION
-// =====================================
 
 void generateMaze() {
 
@@ -102,7 +89,7 @@ void generateMaze() {
       walls[y][x] = false;
       dots[y][x] = false;
 
-      // Outer boundary
+
       if (x == 0 || y == 0 ||
           x == COLS - 1 || y == ROWS - 1) {
         walls[y][x] = true;
@@ -110,28 +97,28 @@ void generateMaze() {
     }
   }
 
-  // Horizontal wall row 5
+
   for (int x = 2; x < 30; x++) {
     if (x != 8 && x != 16 && x != 24) {
       walls[5][x] = true;
     }
   }
 
-  // Horizontal wall row 10
+
   for (int x = 2; x < 30; x++) {
     if (x != 4 && x != 12 && x != 20 && x != 27) {
       walls[10][x] = true;
     }
   }
 
-  // Horizontal wall row 15
+
   for (int x = 2; x < 30; x++) {
     if (x != 8 && x != 16 && x != 24) {
       walls[15][x] = true;
     }
   }
 
-  // Place dots on every open tile
+
   for (int y = 1; y < ROWS - 1; y++) {
     for (int x = 1; x < COLS - 1; x++) {
 
@@ -142,7 +129,7 @@ void generateMaze() {
     }
   }
 
-  // Clear starting positions
+
   dots[1][1] = false;
 
   dots[20][30] = false;
@@ -152,9 +139,6 @@ void generateMaze() {
   totalDots -= 4;
 }
 
-// =====================================
-// DRAW ONE MAZE TILE
-// =====================================
 
 void drawTile(int x, int y) {
 
@@ -195,9 +179,6 @@ void drawTile(int x, int y) {
   }
 }
 
-// =====================================
-// DRAW COMPLETE MAZE
-// =====================================
 
 void drawMaze() {
 
@@ -210,9 +191,6 @@ void drawMaze() {
   }
 }
 
-// =====================================
-// HUD
-// =====================================
 
 void drawHUD() {
 
@@ -233,9 +211,6 @@ void drawHUD() {
   tft.print("PAC-MAN");
 }
 
-// =====================================
-// DRAW PAC-MAN
-// =====================================
 
 void drawPlayer() {
 
@@ -250,7 +225,6 @@ void drawPlayer() {
 
   if (mouthOpen) {
 
-    // Mouth facing right
     tft.fillTriangle(
       px, py,
       px + 5, py - 3,
@@ -260,9 +234,6 @@ void drawPlayer() {
   }
 }
 
-// =====================================
-// DRAW GHOST
-// =====================================
 
 void drawGhost(Ghost &g) {
 
@@ -281,17 +252,12 @@ void drawGhost(Ghost &g) {
     g.color
   );
 
-  // Eyes
   tft.fillCircle(px - 2, py - 1, 1, WHITE);
   tft.fillCircle(px + 2, py - 1, 1, WHITE);
 
   tft.fillCircle(px - 2, py - 1, 1, BLACK);
   tft.fillCircle(px + 2, py - 1, 1, BLACK);
 }
-
-// =====================================
-// DRAW ALL CHARACTERS
-// =====================================
 
 void drawCharacters() {
 
@@ -302,9 +268,6 @@ void drawCharacters() {
   }
 }
 
-// =====================================
-// CHECK WALL
-// =====================================
 
 bool isWall(int x, int y) {
 
@@ -315,10 +278,6 @@ bool isWall(int x, int y) {
 
   return walls[y][x];
 }
-
-// =====================================
-// PLAYER MOVEMENT
-// =====================================
 
 void movePlayer(int dx, int dy) {
 
@@ -334,7 +293,6 @@ void movePlayer(int dx, int dy) {
   playerX = newX;
   playerY = newY;
 
-  // Collect dot
   if (dots[playerY][playerX]) {
 
     dots[playerY][playerX] = false;
@@ -346,7 +304,6 @@ void movePlayer(int dx, int dy) {
     drawHUD();
   }
 
-  // Check collision immediately
   checkGhostCollision();
 
   if (collectedDots >= totalDots) {
@@ -356,9 +313,6 @@ void movePlayer(int dx, int dy) {
   drawCharacters();
 }
 
-// =====================================
-// PLAYER INPUT
-// =====================================
 
 void readPlayerInput() {
 
@@ -395,9 +349,6 @@ void readPlayerInput() {
   }
 }
 
-// =====================================
-// GHOST MOVEMENT
-// =====================================
 
 void moveGhost(Ghost &g) {
 
@@ -433,10 +384,6 @@ void moveGhost(Ghost &g) {
   g.y += directions[choice][1];
 }
 
-// =====================================
-// UPDATE GHOSTS
-// =====================================
-
 void updateGhosts() {
 
   if (gameOver || gameWon) {
@@ -460,10 +407,6 @@ void updateGhosts() {
   drawCharacters();
 }
 
-// =====================================
-// GHOST COLLISION
-// =====================================
-
 void checkGhostCollision() {
 
   for (int i = 0; i < 3; i++) {
@@ -480,13 +423,11 @@ void checkGhostCollision() {
         return;
       }
 
-      // Reset player position
       drawTile(playerX, playerY);
 
       playerX = 1;
       playerY = 1;
 
-      // Prevent an immediate repeated collision
       ghosts[i].x = 30;
       ghosts[i].y = 20;
 
@@ -502,10 +443,6 @@ void checkGhostCollision() {
   }
 }
 
-// =====================================
-// ANIMATION
-// =====================================
-
 void updateAnimation() {
 
   unsigned long now = millis();
@@ -520,9 +457,6 @@ void updateAnimation() {
   }
 }
 
-// =====================================
-// START SCREEN
-// =====================================
 
 void showStartScreen() {
 
@@ -544,10 +478,6 @@ void showStartScreen() {
   tft.setCursor(65, 180);
   tft.print("Press any direction to start");
 }
-
-// =====================================
-// GAME OVER SCREEN
-// =====================================
 
 void showEndScreen() {
 
@@ -578,21 +508,16 @@ void showEndScreen() {
   tft.print("Reset simulation to play again");
 }
 
-// =====================================
-// SETUP
-// =====================================
 
 void setup() {
 
   Serial.begin(115200);
 
-  // Button setup
   pinMode(BTN_LEFT, INPUT_PULLUP);
   pinMode(BTN_RIGHT, INPUT_PULLUP);
   pinMode(BTN_UP, INPUT_PULLUP);
   pinMode(BTN_DOWN, INPUT_PULLUP);
 
-  // Initialize SPI using the wired pins
   SPI.begin(
     TFT_SCK,
     TFT_MISO,
@@ -600,7 +525,6 @@ void setup() {
     TFT_CS
   );
 
-  // Initialize display
   tft.begin(40000000);
   tft.setRotation(1);
   tft.fillScreen(BLACK);
@@ -616,13 +540,8 @@ void setup() {
   Serial.println("PAC-MAN READY");
 }
 
-// =====================================
-// MAIN LOOP
-// =====================================
-
 void loop() {
 
-  // Start screen: wait for any direction
   static bool started = false;
 
   if (!started) {
@@ -644,7 +563,6 @@ void loop() {
     return;
   }
 
-  // End screen
   if (gameOver || gameWon) {
 
     static bool endScreenShown = false;
